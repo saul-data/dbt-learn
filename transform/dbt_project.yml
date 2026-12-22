@@ -1,0 +1,23 @@
+name: transform
+profile: transform
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+test-paths: ["tests"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  transform:
+    +schema: raw
+    raw_numbers:
+      +column_types:
+        id: integer
+        category: text
+        column_a: integer
+        column_b: integer
+
+models:
+  transform:
+    +schema: analytics

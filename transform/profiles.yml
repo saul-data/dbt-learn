@@ -1,0 +1,14 @@
+# Connection settings come from environment variables so the same profile
+# works in the dev container, in Airflow and in CI.
+transform:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | as_number }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'dbt') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD', 'dbt') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'warehouse') }}"
+      schema: "{{ env_var('WAREHOUSE_SCHEMA', 'public') }}"
+      threads: 4

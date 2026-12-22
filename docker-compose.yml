@@ -1,0 +1,57 @@
+# Local stack: official PostgreSQL image + Airflow (with dbt v2 baked in).
+# Start it with `docker compose up -d --build`, or open the repo in the dev container.
+name: dbt-learn
+
+x-warehouse-env: &warehouse-env
+  WAREHOUSE_HOST: postgres
+  WAREHOUSE_PORT: "5432"
+  WAREHOUSE_USER: dbt
+  WAREHOUSE_PASSWORD: dbt
+  WAREHOUSE_DB: warehouse
+  DBT_PROJECT_DIR: /workspace/transform
+  DBT_PROFILES_DIR: /workspace/transform
+  # Postgres is an "experimental" adapter in dbt v2.0.x and must be opted in.
+  DBT_ALLOW_EXPERIMENTAL_ADAPTERS: "true"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d warehouse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow:
+    build: ./docker/airflow
+    image: dbt-learn-airflow:local
+    user: "${AIRFLOW_UID:-50000}:0"
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *warehouse-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /workspace/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      # Local demo only: no login screen, everyone is admin.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "10"
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+
+volumes:
+  postgres-data:

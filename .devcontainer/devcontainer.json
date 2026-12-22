@@ -1,0 +1,30 @@
+{
+  "name": "dbt v2 + Airflow + Postgres",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "airflow",
+  "runServices": ["postgres", "airflow"],
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "remoteUser": "airflow",
+  "forwardPorts": [8080, 5432],
+  "portsAttributes": {
+    "8080": { "label": "Airflow UI", "onAutoForward": "openBrowser" },
+    "5432": { "label": "PostgreSQL" }
+  },
+  "postCreateCommand": "dbt --version && dbt debug --project-dir transform --profiles-dir transform",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbtLabsInc.dbt",
+        "ms-python.python",
+        "ms-ossdata.vscode-pgsql"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/airflow/.local/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["tests"]
+      }
+    }
+  }
+}

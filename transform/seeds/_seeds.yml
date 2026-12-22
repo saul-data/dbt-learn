@@ -1,0 +1,18 @@
+seeds:
+  - name: raw_numbers
+    description: Input CSV, loaded into Postgres by `dbt seed`.
+    columns:
+      - name: id
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        description: Food category (chicken, meat, fish, ...).
+        data_tests:
+          - not_null
+      - name: column_a
+        data_tests:
+          - not_null
+      - name: column_b
+        data_tests:
+          - not_null

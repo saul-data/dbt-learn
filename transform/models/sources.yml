@@ -1,0 +1,16 @@
+sources:
+  - name: api
+    description: Tables loaded by Airflow from external APIs (not by dbt).
+    # Same schema the CSV seed lands in: <target schema>_raw, e.g. public_raw.
+    schema: "{{ target.schema }}_raw"
+    tables:
+      - name: api_recipes
+        description: Recipes from https://dummyjson.com/recipes, loaded by the DAG's load_api task.
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+          - name: name
+            data_tests:
+              - not_null

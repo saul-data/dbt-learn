@@ -1,0 +1,39 @@
+models:
+  - name: numbers_replace
+    description: Replace load. The table is rebuilt from scratch on every run.
+    columns: &number_columns
+      - name: id
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+      - name: column_a
+        data_tests:
+          - not_null
+      - name: column_b
+        data_tests:
+          - not_null
+      - name: a_plus_b
+        description: Calculated column, column_a + column_b.
+        data_tests:
+          - not_null
+      - name: loaded_at
+
+  - name: numbers_incremental
+    description: Incremental load. Only new ids are inserted on each run.
+    columns: *number_columns
+
+  - name: recipes
+    description: Recipes from the DummyJSON test API, rebuilt on every run.
+    columns:
+      - name: id
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+        data_tests:
+          - not_null
+      - name: total_time_minutes
+        description: Calculated column, prep_time_minutes + cook_time_minutes.
